@@ -1,0 +1,36 @@
+name: API tests with Newman
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+    branches: [main, master]
+  workflow_dispatch:
+
+jobs:
+  postman-newman:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Install Newman and HTML reporter
+        run: npm install --no-save newman newman-reporter-htmlextra
+
+      - name: Run API collection
+        run: |
+          mkdir -p reports
+          npx newman run collections/Hotel_Booking_API_Collection.json             --reporters cli,htmlextra             --reporter-htmlextra-export reports/newman-ci-report.html
+
+      - name: Upload HTML report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: newman-html-report
+          path: reports/newman-ci-report.html
+          if-no-files-found: warn
