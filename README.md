@@ -1,51 +1,75 @@
-## Sales Insights Data Analysis Project
+# Hotel Booking API Testing
 
-### Instructions to setup mysql on your local computer
+API test suite for the public [RESTful Booker](https://restful-booker.herokuapp.com) hotel booking API, built with **Postman** (JavaScript assertions) and run from the command line with **Newman**.
 
-1. Follow step in this video to install mysql on your local computer
-https://www.youtube.com/watch?v=WuBcTJnIuzo
+## Results (latest run)
 
-1. SQL database dump is in db_dump.sql file above. Download `db_dump.sql` file to your local computer and import it as per instructions given in the tutorial video
+| Metric | Result |
+|---|---|
+| Requests executed | 12 |
+| Assertions | 20 |
+| Failed | 0 |
 
-### Data Analysis Using SQL
+![Newman report](screenshots/newman-report.png)
 
-1. Show all customer records
+Full HTML report: [`reports/newman-report.html`](reports/newman-report.html)
 
-    `SELECT * FROM customers;`
+## What is tested
 
-1. Show total number of customers
+| Area | Coverage |
+|---|---|
+| Health check | `GET /ping` status and response time |
+| Authentication | `POST /auth` token generation, token saved for later requests |
+| Create | `POST /booking`, booking ID saved automatically |
+| Read | `GET /booking/{id}` field-level checks |
+| Update | `PUT /booking/{id}` full update |
+| Partial update | `PATCH /booking/{id}` |
+| Delete | `DELETE /booking/{id}` then `GET` returns 404 |
+| Negative tests | Invalid ID, wrong credentials, missing fields, delete of non-existent ID |
 
-    `SELECT count(*) FROM customers;`
+Requests are chained: the token and booking ID are captured in one request and reused in the next. Every run creates its own booking, so it does not depend on existing data.
 
-1. Show transactions for Chennai market (market code for chennai is Mark001
+## Project structure
 
-    `SELECT * FROM transactions where market_code='Mark001';`
+```
+collections/   Postman collection (v2.1 JSON)
+environments/  Environment template (no real tokens)
+test-cases/    Test case document
+bug-reports/   Defects and observations found during testing
+reports/       Newman HTML report
+screenshots/   Execution evidence
+```
 
-1. Show distrinct product codes that were sold in chennai
+## How to run
 
-    `SELECT distinct product_code FROM transactions where market_code='Mark001';`
+Requires Node.js.
 
-1. Show transactions where currency is US dollars
+```bash
+npx -y newman run collections/Hotel_Booking_API_Collection.json
+```
 
-    `SELECT * from transactions where currency="USD"`
+Generate the HTML report:
 
-1. Show transactions in 2020 join by date table
+```bash
+npx -y -p newman -p newman-reporter-htmlextra newman run collections/Hotel_Booking_API_Collection.json \
+  -r cli,htmlextra --reporter-htmlextra-export reports/newman-report.html
+```
 
-    `SELECT transactions.*, date.* FROM transactions INNER JOIN date ON transactions.order_date=date.date where date.year=2020;`
+Or import the JSON into Postman and run it with the collection runner.
 
-1. Show total revenue in year 2020,
+## Findings
 
-    `SELECT SUM(transactions.sales_amount) FROM transactions INNER JOIN date ON transactions.order_date=date.date where date.year=2020 and transactions.currency="INR\r" or transactions.currency="USD\r";`
-	
-1. Show total revenue in year 2020, January Month,
+Issues found during testing are in [`bug-reports/observed-api-issues.md`](bug-reports/observed-api-issues.md). Summary:
 
-    `SELECT SUM(transactions.sales_amount) FROM transactions INNER JOIN date ON transactions.order_date=date.date where date.year=2020 and and date.month_name="January" and (transactions.currency="INR\r" or transactions.currency="USD\r");`
+- `POST /booking` with missing fields returns **500** instead of a 4xx validation error.
+- `DELETE /booking/{id}` for a non-existent ID returns **405** instead of 404.
+- `POST /auth` with wrong credentials returns **200** with a `Bad credentials` message instead of 401.
 
-1. Show total revenue in year 2020 in Chennai
+## Notes
 
-    `SELECT SUM(transactions.sales_amount) FROM transactions INNER JOIN date ON transactions.order_date=date.date where date.year=2020
-and transactions.market_code="Mark001";`
+- The API is a shared public sandbox and its data is reset periodically, which is why tests create their own data.
+- The login used (`admin` / `password123`) is the public demo credential from the API documentation.
 
+## Tools
 
-
-
+Postman, JavaScript (Postman test scripts), Newman, Git and GitHub.
