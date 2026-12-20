@@ -1,0 +1,5 @@
+.DS_Store
+node_modules/
+# real environment files contain tokens, never commit them
+environments/*.postman_environment.json
+environments/Hotel*Environment.json
