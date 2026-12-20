@@ -1,46 +1,51 @@
-# Hotel Booking API Testing
+## Sales Insights Data Analysis Project
 
-A Postman-based REST API testing project for the Restful Booker demo API.
+### Instructions to setup mysql on your local computer
 
-## Project scope
-- Health check
-- Authentication token generation
-- Create booking
-- Retrieve booking by ID
-- Update booking (PUT)
-- Partial update booking (PATCH)
-- Delete booking
-- Negative testing
+1. Follow step in this video to install mysql on your local computer
+https://www.youtube.com/watch?v=WuBcTJnIuzo
 
-## API under test
-`https://restful-booker.herokuapp.com`
+1. SQL database dump is in db_dump.sql file above. Download `db_dump.sql` file to your local computer and import it as per instructions given in the tutorial video
 
-## Tools
-- Postman
-- JavaScript (Postman test scripts)
-- Git and GitHub
+### Data Analysis Using SQL
 
-## Repository structure
+1. Show all customer records
 
-```
-collections/       Exported Postman collection (to be added)
-environments/      Sanitized Postman environment template
-test-cases/        Test scenarios and expected results
-bug-reports/       Unexpected API behavior observed during execution
-reports/           Execution summary
-screenshots/       Evidence screenshots (optional)
-```
+    `SELECT * FROM customers;`
 
-## Test execution notes
-The requests were executed manually in Postman. Observed results supplied during project execution are documented in `reports/test-execution-summary.md`.
+1. Show total number of customers
 
-Some negative scenarios returned unexpected server responses. These are recorded as observations rather than being marked as passed.
+    `SELECT count(*) FROM customers;`
 
-## Importing the project
-1. Import the Postman collection from `collections/` after the exported collection file is added.
-2. Import `environments/hotel-booking-environment.template.json`.
-3. Set the environment variables locally. Do not commit live tokens or credentials.
-4. Run the collection and review the response and test results.
+1. Show transactions for Chennai market (market code for chennai is Mark001
 
-## Security
-Never commit authentication tokens, passwords, or other secrets. The environment file in this repository is a placeholder template.
+    `SELECT * FROM transactions where market_code='Mark001';`
+
+1. Show distrinct product codes that were sold in chennai
+
+    `SELECT distinct product_code FROM transactions where market_code='Mark001';`
+
+1. Show transactions where currency is US dollars
+
+    `SELECT * from transactions where currency="USD"`
+
+1. Show transactions in 2020 join by date table
+
+    `SELECT transactions.*, date.* FROM transactions INNER JOIN date ON transactions.order_date=date.date where date.year=2020;`
+
+1. Show total revenue in year 2020,
+
+    `SELECT SUM(transactions.sales_amount) FROM transactions INNER JOIN date ON transactions.order_date=date.date where date.year=2020 and transactions.currency="INR\r" or transactions.currency="USD\r";`
+	
+1. Show total revenue in year 2020, January Month,
+
+    `SELECT SUM(transactions.sales_amount) FROM transactions INNER JOIN date ON transactions.order_date=date.date where date.year=2020 and and date.month_name="January" and (transactions.currency="INR\r" or transactions.currency="USD\r");`
+
+1. Show total revenue in year 2020 in Chennai
+
+    `SELECT SUM(transactions.sales_amount) FROM transactions INNER JOIN date ON transactions.order_date=date.date where date.year=2020
+and transactions.market_code="Mark001";`
+
+
+
+
